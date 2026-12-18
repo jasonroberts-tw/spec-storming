@@ -1,4 +1,5 @@
 import { ok, strictEqual } from "node:assert";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -33,6 +34,19 @@ function at(schema: JsonSchema, path: string): JsonSchema | undefined {
   return here;
 }
 
+/** How many descriptions `schema` carries, at any depth. */
+function descriptions(schema: unknown): number {
+  if (!schema || typeof schema !== "object") return 0;
+  const own = typeof (schema as JsonSchema).description === "string" ? 1 : 0;
+  return Object.values(schema).reduce((count: number, value) => count + descriptions(value), own);
+}
+
+/** How many `.describe(` calls the tool source beside this test makes. */
+async function describeCalls(file: string): Promise<number> {
+  const source = await readFile(new URL(`./tools/${file}`, import.meta.url), "utf-8");
+  return source.split(".describe(").length - 1;
+}
+
 // No handler runs when the tools are only listed, so the memory is never touched.
 const memory = {} as SessionMemory;
 
@@ -63,6 +77,9 @@ test("update_canvas keeps the description of each field its source describes", a
     ok(typeof description === "string" && description.length > 0, `${path} has no description`);
   }
   strictEqual(at(schema, "stickies[].id")?.description, "stable kebab-case id, e.g. 'order-placed'");
+  // The list above is written by hand. The count holds a field described after it was written:
+  // each `.describe()` in the source is on a field used once, so each reaches the schema once.
+  strictEqual(descriptions(schema), await describeCalls("canvasTools.ts"));
 });
 
 test("suggest_hints keeps the description of each field its source describes", async () => {
@@ -72,4 +89,5 @@ test("suggest_hints keeps the description of each field its source describes", a
     const description = at(schema, path)?.description;
     ok(typeof description === "string" && description.length > 0, `${path} has no description`);
   }
+  strictEqual(descriptions(schema), await describeCalls("hintTools.ts"));
 });

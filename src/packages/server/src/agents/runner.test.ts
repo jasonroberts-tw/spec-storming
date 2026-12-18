@@ -31,3 +31,23 @@ test("a run keeps the caller's own options", () => {
   strictEqual(options.abortController, abort);
   strictEqual(options.includePartialMessages, true);
 });
+
+test("a caller cannot switch the isolation off", () => {
+  const options = buildQueryOptions(
+    {
+      ...caller,
+      options: {
+        ...caller.options,
+        settingSources: ["user", "project"],
+        tools: ["Bash"],
+        permissionMode: "bypassPermissions",
+        strictMcpConfig: false,
+      },
+    },
+    new AbortController(),
+  );
+  deepStrictEqual(options.settingSources, []);
+  deepStrictEqual(options.tools, []);
+  strictEqual(options.permissionMode, "dontAsk");
+  strictEqual(options.strictMcpConfig, true);
+});

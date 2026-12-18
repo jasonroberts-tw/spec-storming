@@ -75,6 +75,11 @@ export function buildQueryOptions(
   return {
     systemPrompt: params.systemPrompt,
     cwd: SERVER_CONFIG.repoRoot,
+    abortController,
+    includePartialMessages: Boolean(params.onText),
+    ...params.options,
+    // The four options below come after the caller's, so no caller can switch one off.
+    //
     // No filesystem settings. Omitted, the SDK loads every source like the CLI does, which puts
     // the developer's CLAUDE.md files, skills and hooks into product prompts. Agent knowledge
     // comes from steering/ through loadSteering() instead.
@@ -89,9 +94,6 @@ export function buildQueryOptions(
     // the machine is signed in to, such as a developer's claude.ai connectors: settingSources
     // does not cover them, and every request past the first then carries their tool definitions.
     strictMcpConfig: true,
-    abortController,
-    includePartialMessages: Boolean(params.onText),
-    ...params.options,
   };
 }
 

@@ -98,8 +98,9 @@ It also passes `strictMcpConfig: true`, because `settingSources` does not cover 
 the account the machine is signed in to. Without it, a developer's claude.ai connectors join every
 run, and each request past the first carries their tool definitions.
 
-`buildQueryOptions` in `runner.ts` builds all four options, and `runner.test.ts` holds them. A new
-`query()` call outside `runner.ts` therefore goes through it.
+`buildQueryOptions` in `runner.ts` sets all four options after the caller's own, so no caller can
+switch one off, and `runner.test.ts` holds them. A new `query()` call outside `runner.ts` therefore
+goes through it.
 
 The skills that `SpecStorming.docx` lists live in `steering/` as plain documents:
 
