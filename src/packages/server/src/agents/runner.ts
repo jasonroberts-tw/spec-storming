@@ -64,6 +64,33 @@ export async function runAgent(params: RunAgentParams): Promise<RunAgentResult> 
   return result ?? { text: "", isError: false };
 }
 
+/**
+ * The options one run hands the SDK: what keeps a product prompt apart from the machine it runs
+ * on, then the caller's own. Exported so a test can hold them without starting a query.
+ */
+export function buildQueryOptions(
+  params: Pick<RunAgentParams, "systemPrompt" | "options" | "onText">,
+  abortController: AbortController,
+): Options {
+  return {
+    systemPrompt: params.systemPrompt,
+    cwd: SERVER_CONFIG.repoRoot,
+    // No filesystem settings. Omitted, the SDK loads every source like the CLI does, which puts
+    // the developer's CLAUDE.md files, skills and hooks into product prompts. Agent knowledge
+    // comes from steering/ through loadSteering() instead.
+    settingSources: [],
+    // No built-in tools, and a hard deny for any tool outside the caller's allowedTools.
+    // Transcript text reaches every prompt, so a line spoken in a Zoom meeting must not be able
+    // to steer an agent into Bash, or into Read on src/.env. An agent can call only the MCP
+    // tools it passes in mcpServers and lists in allowedTools.
+    tools: [],
+    permissionMode: "dontAsk",
+    abortController,
+    includePartialMessages: Boolean(params.onText),
+    ...params.options,
+  };
+}
+
 /** The actual SDK query, run by the scheduler with the single-flight guarantee. */
 async function executeAgentQuery(params: RunAgentParams): Promise<RunAgentResult> {
   const { systemPrompt, prompt, options, onText, signal, timeoutMs } = params;
@@ -103,26 +130,7 @@ async function executeAgentQuery(params: RunAgentParams): Promise<RunAgentResult
       )
     : null;
 
-  const response = query({
-    prompt,
-    options: {
-      systemPrompt,
-      cwd: SERVER_CONFIG.repoRoot,
-      // No filesystem settings. Omitted, the SDK loads every source like the CLI does, which puts
-      // the developer's CLAUDE.md files, skills and hooks into product prompts. Agent knowledge
-      // comes from steering/ through loadSteering() instead.
-      settingSources: [],
-      // No built-in tools, and a hard deny for any tool outside the caller's allowedTools.
-      // Transcript text reaches every prompt, so a line spoken in a Zoom meeting must not be able
-      // to steer an agent into Bash, or into Read on src/.env. An agent can call only the MCP
-      // tools it passes in mcpServers and lists in allowedTools.
-      tools: [],
-      permissionMode: "dontAsk",
-      abortController: abort,
-      includePartialMessages: Boolean(onText),
-      ...options,
-    },
-  });
+  const response = query({ prompt, options: buildQueryOptions(params, abort) });
 
   try {
     for await (const message of response) {

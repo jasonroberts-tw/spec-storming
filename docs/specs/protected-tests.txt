@@ -6,3 +6,4 @@
 # protection. `mise run protected-tests:check` refuses a branch that changes a test still listed, and
 # a line that names no file. A selftest of the harness is never listed. `protectedTestsFile` in
 # `policy/delivery.json` names this file.
+src/packages/server/src/agents/runner.test.ts ss-dc0
