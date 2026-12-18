@@ -1,8 +1,0 @@
-# Advisories the dependency gate (scripts/check-deps.mjs) accepts for src/pnpm-lock.yaml. Each entry
-# fails the gate again after its ignoreUntil date, so a finding is re-judged rather than forgotten.
-# The operator accepted this one on 2026-11-10, for 30 days, when 23 other packages were upgraded.
-
-[[IgnoredVulns]]
-id = "GHSA-mrhx-c7xc-m3w5"
-ignoreUntil = 2026-12-10
-reason = "zod 3 can exhaust memory while it validates an oversized constrained collection. The fix is zod 4.6.6, a major version with a changed API, and four files under packages/server import zod directly. Accepted until the move to zod 4 is planned; @anthropic-ai/claude-agent-sdk already asks for zod 4 as a peer."
