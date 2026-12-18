@@ -2,7 +2,8 @@
 
 **Written:** 2026-11-05, from the code at commit `aeb9af2` and the `src/openspec/` change archive.
 **Status:** amended 2026-11-07 by the change that isolates the agents (no filesystem settings, no
-built-in tools, skills moved into `steering/`), adds `src/.gitignore` and links `docs/ARCHITECTURE.md`.
+built-in tools, skills moved into `steering/`), adds `src/.gitignore` and links `docs/ARCHITECTURE.md`;
+and 2026-12-18 by the change that keeps the signed-in account's MCP servers out of agent runs.
 
 SpecStorming turns a live EventStorming conversation into a System Specification. The web UI
 calls the product "Concept-to-Spec" (`packages/web/src/brand.ts`), and both names mean the same
@@ -91,7 +92,14 @@ SDK loads every source, as a CLI session in `src/` would.
 The same call passes `tools: []` and `permissionMode: "dontAsk"`. So an agent can call only the
 MCP tools that it passes in `mcpServers` and lists in `allowedTools`. Transcript text reaches every
 prompt, and a line spoken in a Zoom meeting must not be able to steer an agent into Bash or into
-reading `src/.env`. A new `query()` call outside `runner.ts` therefore needs all three options.
+reading `src/.env`.
+
+It also passes `strictMcpConfig: true`, because `settingSources` does not cover the MCP servers of
+the account the machine is signed in to. Without it, a developer's claude.ai connectors join every
+run, and each request past the first carries their tool definitions.
+
+`buildQueryOptions` in `runner.ts` builds all four options, and `runner.test.ts` holds them. A new
+`query()` call outside `runner.ts` therefore goes through it.
 
 The skills that `SpecStorming.docx` lists live in `steering/` as plain documents:
 

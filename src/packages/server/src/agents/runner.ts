@@ -85,6 +85,10 @@ export function buildQueryOptions(
     // tools it passes in mcpServers and lists in allowedTools.
     tools: [],
     permissionMode: "dontAsk",
+    // No MCP server but the caller's. Omitted, the SDK also attaches the servers of the account
+    // the machine is signed in to, such as a developer's claude.ai connectors: settingSources
+    // does not cover them, and every request past the first then carries their tool definitions.
+    strictMcpConfig: true,
     abortController,
     includePartialMessages: Boolean(params.onText),
     ...params.options,
