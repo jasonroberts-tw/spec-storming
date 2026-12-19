@@ -1,5 +1,13 @@
 # Advisories the dependency gate (scripts/check-deps.mjs) accepts for package-lock.json. Each entry
 # fails the gate again after its ignoreUntil date, so a finding is re-judged rather than forgotten.
+#
+# tar has no entry here, because package.json's `overrides` forces tar ^8.0.2, the first release
+# that clears its advisories. The skills CLI 1.7.2 asks for tar ^7.5.20, so the override runs it on
+# a major version it does not declare. The CLI reaches tar only through `tar.x` and the
+# `tar.ReadEntry` check in its filter, and only when it downloads a source: an archive URL, a
+# well-known URL whose index yields no skill, a Notion skill, or such a source restored from
+# skills-lock.json. The harness's own `skills add <owner>/<repo>#<sha>` clones with git. Drop the
+# override once the pinned skills release asks for tar 8 itself.
 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
@@ -10,3 +18,18 @@ reason = "glob 13 comes only through @stryker-mutator/tap-runner, a dev dependen
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-01-31
 reason = "minimatch 10 comes only through Stryker, a dev dependency: core pins ~10.2.4, and glob 13 under tap-runner asks for ^10.2.2. The flaw needs optimizationLevel 2. Stryker core calls minimatch at the default level 1, so only glob reaches the flaw, with tap-runner's tap.testFiles patterns. Those are Stryker's default unless whoever runs Stryker overrides them, so a crafted pattern slows only that person's own run. Re-check when Stryker admits minimatch 11.0.1 and glob 14.0.2 or later."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-31
+reason = "glob 13 comes only through @stryker-mutator/tap-runner, a dev dependency, and 10.1.1 still pins ~13.0.0. The flaw drops an absolute ignore pattern when the root or cwd path holds braces. tap-runner's one ignore pattern is the relative constant '**/node_modules/**' (dist/src/tap-helper.js), so glob never takes the absolute-ignore path. Re-check when Stryker admits glob 14.0.6 or later."
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-01-31
+reason = "glob 13 comes only through @stryker-mutator/tap-runner, a dev dependency, and 10.1.1 still pins ~13.0.0. The flaw parses ignore patterns at optimizationLevel 2 with no braceExpandMax, so a crafted ignore pattern burns CPU. tap-runner's one ignore pattern is the constant '**/node_modules/**' (dist/src/tap-helper.js), which takes no input and has neither the '**/..' chains nor the braces that the amplification needs. Re-check when Stryker admits glob 14.0.6 or later."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-31
+reason = "minimatch 10 comes only through Stryker, a dev dependency: core pins ~10.2.4, and glob 13 under tap-runner asks for ^10.2.2. The flaw is in minimatch.escape(), whose output can match more or less than the literal text. Neither of minimatch's two dependents calls escape(): Stryker core imports only minimatch and Minimatch, and glob 13 only re-exports escape. glob 13 also runs its own bundled copy of minimatch (dist/esm/index.min.js), which moves only with glob's version and which osv-scanner cannot see. Re-check when Stryker admits minimatch 11.0.8 or later, or glob 14.0.6 or later."
