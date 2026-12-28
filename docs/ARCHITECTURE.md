@@ -306,3 +306,5 @@ A Mural failure marks the projector degraded, and the session carries on without
 - `src/CLAUDE.md` § "Invariants": the rules that the design depends on.
 - `src/CLAUDE.md` § "Commands and gotchas": how to build, test and seed a session.
 - `src/CLAUDE.md` § "History": why each subsystem exists and which alternatives lost.
+
+<!-- A trial of an App's approval. Not to be merged. -->
