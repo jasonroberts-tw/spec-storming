@@ -308,3 +308,4 @@ A Mural failure marks the projector degraded, and the session carries on without
 - `src/CLAUDE.md` § "History": why each subsystem exists and which alternatives lost.
 
 <!-- A trial of an App's approval. Not to be merged. -->
+<!-- A later push. -->
